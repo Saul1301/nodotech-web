@@ -128,6 +128,43 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 .btn-card svg{width:14px;height:14px;transition:transform .3s;}
 .btn-card:hover{background:linear-gradient(135deg,var(--blue),var(--cyan));transform:scale(1.03);}
 .btn-card:hover svg{transform:translateX(3px);}
+/* Btn añadir al carrito */
+.btn-add{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:50px;background:transparent;color:var(--navy);font-size:.75rem;font-weight:700;letter-spacing:.5px;border:1.5px solid var(--border);cursor:pointer;font-family:'Montserrat',sans-serif;transition:all .3s;white-space:nowrap;}
+.btn-add:hover,.btn-add.added{background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;border-color:transparent;}
+.btn-add.added{animation:addPop .4s cubic-bezier(.25,1,.5,1);}
+@keyframes addPop{0%{transform:scale(1);}50%{transform:scale(1.15);}100%{transform:scale(1);}}
+
+/* CARRITO FLOTANTE */
+#cart-fab{position:fixed;bottom:32px;right:32px;z-index:2000;width:60px;height:60px;border-radius:50%;background:#25d366;box-shadow:0 8px 30px rgba(37,211,102,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none;transition:all .3s;transform:scale(0);}
+#cart-fab.visible{transform:scale(1);}
+#cart-fab:hover{transform:scale(1.08);box-shadow:0 12px 40px rgba(37,211,102,.6);}
+#cart-fab svg{width:26px;height:26px;fill:white;}
+#cart-count{position:absolute;top:-4px;right:-4px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:white;font-size:.65rem;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:'Montserrat',sans-serif;border:2px solid white;}
+
+/* PANEL DEL CARRITO */
+#cart-panel{position:fixed;bottom:0;right:0;z-index:3000;width:380px;max-width:100vw;background:white;border-radius:24px 24px 0 0;box-shadow:0 -20px 60px rgba(13,27,75,.15);transform:translateY(100%);transition:transform .4s cubic-bezier(.25,1,.5,1);display:flex;flex-direction:column;max-height:80vh;}
+#cart-panel.open{transform:translateY(0);}
+.cart-panel-header{padding:20px 24px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.cart-panel-title{font-size:1rem;font-weight:900;color:var(--navy);letter-spacing:-.3px;}
+.cart-panel-close{width:32px;height:32px;border-radius:50%;background:var(--pearl);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:background .2s;}
+.cart-panel-close:hover{background:var(--border);}
+#cart-items{flex:1;overflow-y:auto;padding:16px 24px;}
+.cart-item{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border);}
+.cart-item:last-child{border-bottom:none;}
+.cart-item-name{font-size:.88rem;font-weight:700;color:var(--navy);}
+.cart-item-cat{font-size:.7rem;color:var(--gray);margin-top:2px;text-transform:uppercase;letter-spacing:1px;}
+.cart-item-remove{width:28px;height:28px;border-radius:50%;background:var(--pearl);border:none;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .2s;}
+.cart-item-remove:hover{background:#fee2e2;color:#ef4444;}
+.cart-empty{text-align:center;padding:40px 0;color:var(--gray);}
+.cart-empty-icon{font-size:2.5rem;margin-bottom:10px;}
+.cart-empty-txt{font-size:.85rem;font-weight:500;}
+.cart-panel-footer{padding:16px 24px 24px;border-top:1px solid var(--border);}
+.cart-note{font-size:.78rem;color:var(--gray);margin-bottom:14px;line-height:1.5;}
+.btn-cart-wa{width:100%;padding:16px;border-radius:50px;background:#25d366;color:white;font-size:.9rem;font-weight:700;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;gap:10px;transition:all .3s;letter-spacing:.5px;}
+.btn-cart-wa:hover{background:#1da851;transform:translateY(-2px);box-shadow:0 8px 20px rgba(37,211,102,.4);}
+.btn-cart-wa svg{width:20px;height:20px;fill:white;}
+#cart-overlay{position:fixed;inset:0;z-index:2500;background:rgba(13,27,75,.3);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s;}
+#cart-overlay.open{opacity:1;pointer-events:auto;}
 
 /* WHY */
 #why{background:var(--navy);color:white;padding:120px 60px;}
@@ -268,6 +305,32 @@ footer{background:var(--navy);color:white;padding:50px 60px;display:flex;align-i
     </a>
   </div>
 </section>
+  
+  <!-- ============================================================
+       CARRITO WHATSAPP
+  ============================================================ -->
+  <button id="cart-fab" onclick="toggleCart()">
+    <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+    <div id="cart-count">0</div>
+  </button>
+  
+  <div id="cart-overlay" onclick="toggleCart()"></div>
+  <div id="cart-panel">
+    <div class="cart-panel-header">
+      <div class="cart-panel-title">Tu Pedido</div>
+      <button class="cart-panel-close" onclick="toggleCart()">✕</button>
+    </div>
+    <div id="cart-items">
+      <!-- Items se inyectan acá -->
+    </div>
+    <div class="cart-panel-footer">
+      <p class="cart-note">El pago se acuerda directo al WhatsApp. Delivery en Caracas o envíos nacionales.</p>
+      <button class="btn-cart-wa" onclick="sendWhatsAppOrder()">
+        <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar Pedido por WhatsApp
+      </button>
+    </div>
+  </div>
 
 <footer>
   <div>
@@ -304,6 +367,89 @@ const CAT_INFO = {
 };
 
 const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+
+// CARRITO DE COMPRAS
+let cart = [];
+
+function toggleCart() {
+  document.getElementById('cart-panel').classList.toggle('open');
+  document.getElementById('cart-overlay').classList.toggle('open');
+}
+
+function updateCartUI() {
+  const count = document.getElementById('cart-count');
+  const fab = document.getElementById('cart-fab');
+  const itemsContainer = document.getElementById('cart-items');
+  
+  count.innerText = cart.length;
+  if(cart.length > 0) fab.classList.add('visible');
+  else fab.classList.remove('visible');
+
+  if(cart.length === 0) {
+    itemsContainer.innerHTML = `
+      <div class="cart-empty">
+        <div class="cart-empty-icon">🛒</div>
+        <div class="cart-empty-txt">Tu carrito está vacío</div>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  cart.forEach((item, index) => {
+    html += `
+      <div class="cart-item">
+        <div>
+          <div class="cart-item-name">${item.nombre}</div>
+          <div class="cart-item-cat">${item.catNombre}</div>
+        </div>
+        <button class="cart-item-remove" onclick="removeFromCart(${index}, '${item.nombre.replace(/'/g, "\\'")}')">✕</button>
+      </div>`;
+  });
+  itemsContainer.innerHTML = html;
+}
+
+function addToCart(btn, nombre, catNombre) {
+  // Evitar duplicados
+  if(cart.find(i => i.nombre === nombre)) return;
+  
+  cart.push({nombre, catNombre});
+  
+  // Animación del botón
+  btn.classList.add('added');
+  btn.innerHTML = `✓ Agregado`;
+  
+  updateCartUI();
+}
+
+function removeFromCart(index, nombre) {
+  cart.splice(index, 1);
+  updateCartUI();
+  
+  // Restaurar el botón original en el catálogo si sigue visible
+  const btns = document.querySelectorAll('.btn-add');
+  btns.forEach(b => {
+    if(b.getAttribute('data-name') === nombre) {
+      b.classList.remove('added');
+      b.innerHTML = `+ Agregar`;
+    }
+  });
+  
+  if(cart.length === 0) toggleCart();
+}
+
+function sendWhatsAppOrder() {
+  if(cart.length === 0) return;
+  
+  let text = "Hola Nodo Tech! 👋 Me interesan estos productos:\n\n";
+  cart.forEach(item => {
+    text += `• ${item.nombre}\n`;
+  });
+  text += "\n¿Tienen disponibilidad? ¡Gracias!";
+  
+  const encodedText = encodeURIComponent(text);
+  window.open(`https://wa.me/message/SPUMRG7VCRIHK1?text=${encodedText}`, '_blank');
+  toggleCart();
+}
 
 // Transforma el link de Google Drive para que la web lo pueda leer como imagen
 function getDirectImageUrl(url) {
@@ -395,8 +541,8 @@ function renderCatalog(productos) {
             ${priceHtml}
             <div class="card-footer">
               <span class="card-guarantee">Garantía 15 días</span>
-              <button class="btn-card" onclick="contactar('${p.nombre}')">
-                ${(p.precio && p.precio.trim() !== '') ? 'Comprar' : 'Consultar'} ${ARROW}
+              <button class="btn-add" data-name="${p.nombre.replace(/'/g, "&apos;")}" onclick="addToCart(this, '${p.nombre.replace(/'/g, "\\'")}', '${catData.nombre}')">
+                + Agregar
               </button>
             </div>
           </div>
