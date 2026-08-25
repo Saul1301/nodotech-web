@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nodo Tech — Accesorios Premium · Caracas</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;800;900&display=swap" rel="stylesheet"/>
+<!-- Librerías 3D y Animación -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<!-- Librería para leer el Google Sheet (PapaParse) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+
+<style>
+:root {
+  --white:   #ffffff;
+  --pearl:   #f8f8fc;
+  --navy:    #0d1b4b;
+  --blue:    #1a3aff;
+  --cyan:    #00d4ff;
+  --gray:    #666880;
+  --border:  rgba(13,27,75,0.08);
+  --shadow:  0 20px 60px rgba(13,27,75,0.10);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--white);color:var(--navy);font-family:'Montserrat',sans-serif;overflow-x:hidden;cursor:none;}
+
+/* CURSOR */
+#cursor-dot{position:fixed;top:0;left:0;z-index:9999;width:10px;height:10px;border-radius:50%;background:var(--blue);pointer-events:none;transform:translate(-50%,-50%);transition:width .3s,height .3s,background .3s;}
+#cursor-ring{position:fixed;top:0;left:0;z-index:9998;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--blue);pointer-events:none;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.nav-logo{font-size:1.1rem;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:var(--navy);display:flex;align-items:center;gap:12px;text-decoration:none;}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));box-shadow:0 0 8px rgba(0,212,255,.6);animation:dotPulse 2s ease infinite;}
+@keyframes dotPulse{0%,100%{box-shadow:0 0 8px rgba(0,212,255,.6);}50%{box-shadow:0 0 20px rgba(0,212,255,1);}}
+.nav-links{display:flex;gap:36px;list-style:none;}
+.nav-links a{font-size:.8rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gray);text-decoration:none;transition:color .3s;}
+.nav-links a:hover{color:var(--blue);}
+.nav-cta{padding:10px 24px;border-radius:50px;background:var(--navy);color:white;font-size:.8rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-decoration:none;transition:all .3s;}
+.nav-cta:hover{background:var(--blue);transform:translateY(-2px);box-shadow:0 8px 20px rgba(26,58,255,.3);}
+
+/* HERO */
+#hero{position:relative;height:100vh;min-height:700px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(160deg,#ffffff 0%,#eef3ff 50%,#f8f8fc 100%);}
+#three-canvas{position:absolute;inset:0;width:100%;height:100%;}
+.hero-content{position:relative;z-index:10;text-align:center;pointer-events:none;}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 20px;border-radius:50px;background:rgba(26,58,255,.08);border:1px solid rgba(26,58,255,.2);font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:30px;opacity:0;}
+.hero-badge-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:dotPulse 2s ease infinite;}
+.hero-h1{font-size:clamp(4rem,10vw,9rem);font-weight:900;line-height:.9;letter-spacing:-4px;text-transform:uppercase;color:var(--navy);opacity:0;}
+.hero-h1 .word-tech{display:block;background:linear-gradient(135deg,var(--blue) 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-sub{font-size:clamp(.9rem,1.5vw,1.1rem);font-weight:400;letter-spacing:1px;color:var(--gray);margin:25px 0 45px;opacity:0;}
+.hero-btns{display:flex;gap:16px;justify-content:center;opacity:0;pointer-events:auto;}
+.btn-primary{padding:16px 36px;border-radius:50px;background:linear-gradient(135deg,var(--blue),var(--cyan));color:white;font-weight:700;font-size:.9rem;letter-spacing:1px;text-transform:uppercase;text-decoration:none;box-shadow:0 10px 30px rgba(26,58,255,.3);transition:all .3s;}
+.btn-primary:hover{transform:translateY(-4px);box-shadow:0 20px 50px rgba(26,58,255,.4);}
+.btn-secondary{padding:16px 36px;border-radius:50px;background:transparent;color:var(--navy);font-weight:700;font-size:.9rem;letter-spacing:1px;text-transform:uppercase;text-decoration:none;border:2px solid var(--border);transition:all .3s;}
+.btn-secondary:hover{border-color:var(--navy);transform:translateY(-4px);}
+.scroll-cue{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);z-index:10;animation:scrollBounce 2.5s ease infinite;}
+.scroll-line{width:1px;height:50px;background:linear-gradient(to bottom,var(--gray),transparent);}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(10px);}}
+
+/* STATS */
+.stats-bar{background:var(--navy);padding:30px 60px;display:flex;justify-content:space-around;align-items:center;flex-wrap:wrap;gap:20px;}
+.stat-item{text-align:center;}
+.stat-num{font-size:2.5rem;font-weight:900;letter-spacing:-2px;background:linear-gradient(135deg,#fff 0%,var(--cyan) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.stat-label{font-size:.7rem;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:4px;}
+.stat-divider{width:1px;height:50px;background:rgba(255,255,255,.1);}
+
+/* ABOUT */
+#about{background:var(--pearl);padding:120px 60px;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;}
+.about-visual{position:relative;height:500px;background:linear-gradient(135deg,var(--navy) 0%,#1a3aff 100%);border-radius:24px;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.about-visual canvas{border-radius:24px;}
+.about-visual-label{position:absolute;bottom:30px;left:30px;font-size:.7rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.5);}
+.section-label{font-size:.7rem;font-weight:700;letter-spacing:4px;text-transform:uppercase;color:var(--blue);margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.section-label::before{content:'';display:block;width:30px;height:2px;background:var(--cyan);}
+.section-title{font-size:clamp(2.5rem,5vw,5rem);font-weight:900;letter-spacing:-2px;line-height:1;color:var(--navy);margin-bottom:20px;}
+.section-sub{font-size:1rem;color:var(--gray);font-weight:400;line-height:1.7;max-width:500px;margin-bottom:30px;}
+.about-tag{display:inline-block;padding:8px 18px;border-radius:6px;background:rgba(26,58,255,.08);border:1px solid rgba(26,58,255,.15);font-size:.8rem;font-weight:600;color:var(--blue);margin-right:10px;margin-bottom:10px;}
+.about-tags{margin-bottom:35px;}
+
+/* CATALOG */
+#catalogo{background:var(--white);padding:120px 60px 80px;}
+.cat-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:60px;flex-wrap:wrap;gap:20px;}
+.filter-tabs{display:flex;gap:10px;flex-wrap:wrap;}
+.filter-tab{padding:8px 20px;border-radius:50px;font-size:.8rem;font-weight:700;letter-spacing:.5px;cursor:pointer;border:1.5px solid var(--border);color:var(--gray);background:transparent;transition:all .3s;font-family:'Montserrat',sans-serif;}
+.filter-tab.active,.filter-tab:hover{background:var(--navy);color:white;border-color:var(--navy);}
+
+/* Loader de Google Sheets */
+.loader-container { display:flex; flex-direction:column; align-items:center; justify-content:center; padding: 100px 0; width: 100%; color: var(--navy); }
+.loader-spinner { width: 40px; height: 40px; border: 4px solid var(--border); border-top: 4px solid var(--blue); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Category Group */
+.cat-group{margin-bottom:80px;}
+.cat-group-title{font-size:1.8rem;font-weight:900;letter-spacing:-1px;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:14px;}
+.cat-group-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.cat-group-sub{font-size:.8rem;color:var(--gray);font-weight:500;letter-spacing:1px;text-transform:uppercase;margin-bottom:30px;}
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:30px;}
+
+/* CARD */
+.card{background:var(--white);border-radius:24px;border:1px solid var(--border);overflow:hidden;position:relative;display:flex;flex-direction:column;transition:all .5s cubic-bezier(.25,1,.5,1);opacity:0;transform:translateY(40px);}
+.card.visible{opacity:1;transform:translateY(0);}
+.card:hover{transform:translateY(-12px);box-shadow:var(--shadow);border-color:transparent;}
+.card-ribbon{position:absolute;top:20px;right:20px;z-index:5;padding:4px 12px;border-radius:50px;background:linear-gradient(135deg,var(--blue),var(--cyan));font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;}
+.card-img{height:280px;background:var(--pearl);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
+.card-img::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(26,58,255,.06) 0%,transparent 70%);transition:transform .6s;}
+.card:hover .card-img::before{transform:scale(1.5);}
+.card-img img{width:75%;height:80%;object-fit:contain;transition:transform .6s cubic-bezier(.25,1,.5,1);filter:drop-shadow(0 20px 40px rgba(13,27,75,.15));}
+.card:hover .card-img img{transform:scale(1.08) translateY(-8px);}
+.card-img.no-img{flex-direction:column;gap:10px;}
+.card-img.no-img .placeholder-icon{font-size:3rem;opacity:.25;}
+.card-img.no-img .placeholder-txt{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);opacity:.5;}
+
+.card-body{padding:28px;flex:1;display:flex;flex-direction:column;}
+.card-cat{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--blue);margin-bottom:6px;}
+.card-title{font-size:1.2rem;font-weight:900;color:var(--navy);margin-bottom:8px;letter-spacing:-.5px;}
+.card-desc{font-size:.85rem;color:var(--gray);line-height:1.6;margin-bottom:20px;font-weight:400;flex:1;}
+.card-price{font-size:1.1rem;font-weight:800;color:var(--navy);margin-bottom:18px;}
+.card-price .price-label{font-size:.65rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--gray);display:block;margin-bottom:2px;}
+.card-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.card-guarantee{font-size:.7rem;color:var(--gray);display:flex;align-items:center;gap:5px;}
+.card-guarantee::before{content:'✓';color:#22c55e;font-weight:900;}
+.btn-card{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:50px;background:var(--navy);color:white;font-size:.78rem;font-weight:700;letter-spacing:.5px;text-decoration:none;transition:all .3s;border:none;cursor:pointer;font-family:'Montserrat',sans-serif;white-space:nowrap;}
+.btn-card svg{width:14px;height:14px;transition:transform .3s;}
+.btn-card:hover{background:linear-gradient(135deg,var(--blue),var(--cyan));transform:scale(1.03);}
+.btn-card:hover svg{transform:translateX(3px);}
+
+/* WHY */
+#why{background:var(--navy);color:white;padding:120px 60px;}
+#why .section-label{color:var(--cyan);}
+#why .section-title{color:white;}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:30px;margin-top:60px;}
+.feature-card{padding:40px 30px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;transition:all .4s;opacity:0;transform:translateY(30px);}
+.feature-card.visible{opacity:1;transform:translateY(0);}
+.feature-card:hover{background:rgba(255,255,255,.08);border-color:var(--cyan);transform:translateY(-6px);}
+.feature-icon{width:52px;height:52px;border-radius:14px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:flex;align-items:center;justify-content:center;font-size:1.4rem;margin-bottom:20px;box-shadow:0 8px 20px rgba(26,58,255,.4);}
+.feature-title{font-size:1.1rem;font-weight:800;margin-bottom:12px;letter-spacing:-.3px;}
+.feature-desc{font-size:.85rem;color:rgba(255,255,255,.5);line-height:1.7;font-weight:400;}
+
+/* CTA */
+#cta{background:linear-gradient(135deg,#eef3ff 0%,#f8f8fc 100%);text-align:center;padding:120px 60px;}
+.cta-inner{max-width:700px;margin:0 auto;}
+#cta .section-label{justify-content:center;}
+#cta .section-title{font-size:clamp(2.5rem,5vw,4.5rem);margin-bottom:20px;}
+#cta .section-sub{margin:0 auto 45px;max-width:500px;font-size:1.05rem;}
+.cta-wa{display:inline-flex;align-items:center;gap:12px;padding:20px 48px;border-radius:50px;background:#25d366;color:white;font-size:1rem;font-weight:700;letter-spacing:.5px;text-decoration:none;box-shadow:0 10px 40px rgba(37,211,102,.35);transition:all .3s;}
+.cta-wa:hover{transform:translateY(-5px);box-shadow:0 20px 60px rgba(37,211,102,.45);}
+
+/* FOOTER */
+footer{background:var(--navy);color:white;padding:50px 60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;}
+.footer-brand{font-weight:900;font-size:1.1rem;letter-spacing:2px;text-transform:uppercase;}
+.footer-sub{font-size:.75rem;color:rgba(255,255,255,.4);margin-top:5px;letter-spacing:1px;}
+.footer-right{font-size:.75rem;color:rgba(255,255,255,.4);letter-spacing:1px;}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:18px 24px;} .nav-links{display:none;}
+  #about{grid-template-columns:1fr;} 
+  #catalogo,#about,#why,#cta{padding:80px 24px;}
+  .stats-bar{padding:30px 24px;} .stat-divider{display:none;}
+  footer{padding:40px 24px;}
+  #cursor-dot,#cursor-ring{display:none;} body{cursor:auto;}
+  .hero-btns{flex-direction:column;align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <a href="#" class="nav-logo"><div class="nav-dot"></div>Nodo Tech</a>
+  <ul class="nav-links">
+    <li><a href="#catalogo">Catálogo</a></li>
+    <li><a href="#why">Nosotros</a></li>
+  </ul>
+  <a href="https://wa.me/message/SPUMRG7VCRIHK1" target="_blank" class="nav-cta">WhatsApp</a>
+</nav>
+
+<section id="hero">
+  <canvas id="three-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-badge" id="hero-badge"><span class="hero-badge-dot"></span>Accesorios Apple &amp; Tech · Caracas</div>
+    <h1 class="hero-h1" id="hero-h1">NODO<span class="word-tech">TECH</span></h1>
+    <p class="hero-sub" id="hero-sub">Tecnología de primer nivel.<br/>Equipos sellados con garantía en Venezuela.</p>
+    <div class="hero-btns" id="hero-btns">
+      <a href="#catalogo" class="btn-primary">Explorar Catálogo</a>
+      <a href="https://wa.me/message/SPUMRG7VCRIHK1" target="_blank" class="btn-secondary">Hablar con ventas</a>
+    </div>
+  </div>
+  <div class="scroll-cue"><div class="scroll-line"></div>Scroll</div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-item"><div class="stat-num">16</div><div class="stat-label">Productos</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Días de Garantía</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Sellados</div></div>
+  <div class="stat-divider"></div>
+  <div class="stat-item"><div class="stat-num">$·Bs</div><div class="stat-label">Divisas aceptadas</div></div>
+</div>
+
+<section id="about">
+  <div class="about-visual">
+    <canvas id="about-canvas" width="500" height="500"></canvas>
+    <span class="about-visual-label">Red Neural · Nodo Tech</span>
+  </div>
+  <div>
+    <p class="section-label">Quiénes somos</p>
+    <h2 class="section-title">Más que<br/>accesorios.</h2>
+    <p class="section-sub">Somos Nodo Tech, tu aliado tecnológico en Caracas. Conectamos a las personas con los mejores accesorios del mercado, sellados y con garantía real.</p>
+    <div class="about-tags">
+      <span class="about-tag">Apple Premium</span>
+      <span class="about-tag">Pago en $ y Bs</span>
+      <span class="about-tag">Delivery Caracas</span>
+      <span class="about-tag">Garantía 15 días</span>
+      <span class="about-tag">@nodotech_ccs</span>
+    </div>
+    <a href="https://wa.me/message/SPUMRG7VCRIHK1" target="_blank" class="btn-primary" style="display:inline-flex;align-items:center;gap:10px;">Contáctanos ahora</a>
+  </div>
+</section>
+
+<!-- ============================================================
+     CATÁLOGO — ALIMENTADO DESDE GOOGLE SHEETS
+============================================================ -->
+<section id="catalogo">
+  <div class="cat-header">
+    <div>
+      <p class="section-label">Nuestros productos</p>
+      <h2 class="section-title">Catálogo</h2>
+    </div>
+    <div class="filter-tabs" id="filter-tabs"></div>
+  </div>
+  
+  <div id="catalog-body">
+    <div class="loader-container">
+      <div class="loader-spinner"></div>
+      <h3>Sincronizando inventario...</h3>
+    </div>
+  </div>
+</section>
+
+<section id="why">
+  <p class="section-label">Por qué elegirnos</p>
+  <h2 class="section-title">La diferencia<br/>Nodo Tech.</h2>
+  <div class="features-grid">
+    <div class="feature-card reveal"><div class="feature-icon">🔒</div><h3 class="feature-title">Productos Sellados</h3><p class="feature-desc">Todos nuestros equipos son sellados y verificados antes de entrega. Calidad garantizada.</p></div>
+    <div class="feature-card reveal"><div class="feature-icon">🛡️</div><h3 class="feature-title">Garantía Real</h3><p class="feature-desc">15 días de garantía contra defectos de fábrica. Tu inversión siempre protegida.</p></div>
+    <div class="feature-card reveal"><div class="feature-icon">💳</div><h3 class="feature-title">Flexible en Pagos</h3><p class="feature-desc">Aceptamos USD, Zelle, Binance y Pago Móvil en bolívares. Sin complicaciones.</p></div>
+    <div class="feature-card reveal"><div class="feature-icon">⚡</div><h3 class="feature-title">Delivery Express</h3><p class="feature-desc">Entrega rápida en Caracas. Coordinamos el punto que más te convenga.</p></div>
+  </div>
+</section>
+
+<section id="cta">
+  <div class="cta-inner">
+    <p class="section-label">Habla con nosotros</p>
+    <h2 class="section-title">¿Te interesa<br/>algún producto?</h2>
+    <p class="section-sub">Escríbenos directamente por WhatsApp. Te respondemos rápido con disponibilidad y precio actualizado.</p>
+    <a href="https://wa.me/message/SPUMRG7VCRIHK1" target="_blank" class="cta-wa">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+      Abrir WhatsApp
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div>
+    <div class="footer-brand">Nodo Tech</div>
+    <div class="footer-sub">@nodotech_ccs · Caracas, Venezuela</div>
+  </div>
+  <div class="footer-right">© 2025 Nodo Tech · Todos los derechos reservados</div>
+</footer>
+
+<script>
+/* ================================================================
+   ██████████████████████████████████████████████████████████████
+   ██                                                          ██
+   ██                 CONEXIÓN A GOOGLE SHEETS                 ██
+   ██                                                          ██
+   ██  1. Crea tu Google Sheet y publícalo en la web como CSV. ██
+   ██  2. Pega ese enlace CSV exacto aquí abajo.               ██
+   ██                                                          ██
+   ██████████████████████████████████████████████████████████████
+================================================================ */
+
+const GOOGLE_SHEET_CSV_URL = "PEGAR_AQUI_EL_LINK_CSV_DE_GOOGLE_SHEETS"; 
+
+
+/* ================================================================
+   LOGICA DEL CATÁLOGO (No tocar)
+================================================================ */
+const CAT_INFO = {
+  'audio': { nombre: 'Audio', subtitulo: 'AirPods · Cornetas', emoji: '🎧' },
+  'relojes': { nombre: 'Relojes', subtitulo: 'Smartwatches', emoji: '⌚' },
+  'baterias': { nombre: 'Baterías', subtitulo: 'Power Banks', emoji: '🔋' },
+  'cables': { nombre: 'Cables', subtitulo: 'USB-C · Lightning', emoji: '🔌' },
+  'cargadores': { nombre: 'Cargadores', subtitulo: 'Rápidos · MagSafe', emoji: '⚡' }
+};
+
+const ARROW = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>`;
+
+// Transforma el link de Google Drive para que la web lo pueda leer como imagen
+function getDirectImageUrl(url) {
+  if (!url) return "";
+  const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (match && match[1]) {
+    return `https://drive.google.com/uc?export=view&id=${match[1]}`;
+  }
+  return url;
+}
+
+function loadCatalogFromSheets() {
+  // Fallback si no han pegado el link todavía
+  if (GOOGLE_SHEET_CSV_URL === "PEGAR_AQUI_EL_LINK_CSV_DE_GOOGLE_SHEETS" || !GOOGLE_SHEET_CSV_URL) {
+      document.getElementById('catalog-body').innerHTML = `
+        <div class="loader-container" style="color:red; max-width: 600px; text-align:center; margin: 0 auto;">
+          <h3>⚠️ Falta conectar Google Sheets</h3>
+          <p style="margin-top: 15px; font-size:0.9rem;">Por favor edita el archivo HTML y pega el enlace CSV de tu Google Sheet en la variable GOOGLE_SHEET_CSV_URL.</p>
+        </div>
+      `;
+      return;
+  }
+
+  Papa.parse(GOOGLE_SHEET_CSV_URL, {
+    download: true,
+    header: true,
+    complete: function(results) {
+      renderCatalog(results.data);
+    },
+    error: function(err) {
+      console.error("Error al leer el Google Sheet:", err);
+      document.getElementById('catalog-body').innerHTML = `<p style="text-align:center; color:red;">Error al cargar inventario.</p>`;
+    }
+  });
+}
+
+function renderCatalog(productos) {
+  const body = document.getElementById('catalog-body');
+  const tabs = document.getElementById('filter-tabs');
+  body.innerHTML = '';
+  tabs.innerHTML = `<button class="filter-tab active" data-filter="all">Todos</button>`;
+
+  // Agrupar productos por categoría
+  const grouped = {};
+  productos.forEach(p => {
+    // Si la fila está vacía o el producto no está activo, lo saltamos
+    if (!p.nombre || (p.activo && p.activo.toUpperCase().trim() !== 'SI')) return;
+    
+    let c = p.categoria ? p.categoria.toLowerCase().trim() : 'otros';
+    if (!grouped[c]) grouped[c] = [];
+    grouped[c].push(p);
+  });
+
+  // Renderizar categorías
+  Object.keys(grouped).forEach(catId => {
+    const catData = CAT_INFO[catId] || { nombre: catId.toUpperCase(), subtitulo: 'Accesorios', emoji: '📦' };
+    
+    // Tab de filtro
+    tabs.innerHTML += `<button class="filter-tab" data-filter="${catId}">${catData.emoji} ${catData.nombre}</button>`;
+
+    // Contenedor de la categoría
+    const group = document.createElement('div');
+    group.className = 'cat-group';
+    group.id = catId;
+    group.dataset.cat = catId;
+
+    let cards = '';
+    grouped[catId].forEach(p => {
+      const ribbon = (p.badge && p.badge.trim() !== '') ? `<div class="card-ribbon">${p.badge}</div>` : '';
+      
+      const realImageUrl = getDirectImageUrl(p.imagen);
+      const imgHtml = realImageUrl
+        ? `<img src="${realImageUrl}" alt="${p.nombre}" loading="lazy" onerror="this.parentElement.classList.add('no-img');this.style.display='none';this.parentElement.innerHTML='<span class=\'placeholder-icon\'>${catData.emoji}</span><span class=\'placeholder-txt\'>Imagen próximamente</span>';"/>`
+        : `<span class="placeholder-icon">${catData.emoji}</span><span class="placeholder-txt">Imagen próximamente</span>`;
+      const imgClass = realImageUrl ? 'card-img' : 'card-img no-img';
+      
+      const priceHtml = (p.precio && p.precio.trim() !== '')
+        ? `<div class="card-price"><span class="price-label">Precio</span>$${p.precio}</div>`
+        : '';
+
+      cards += `
+        <div class="card reveal" data-cat="${catId}">
+          ${ribbon}
+          <div class="${imgClass}">${imgHtml}</div>
+          <div class="card-body">
+            <p class="card-cat">${catData.nombre}</p>
+            <h3 class="card-title">${p.nombre}</h3>
+            <p class="card-desc">${p.descripcion || ''}</p>
+            ${priceHtml}
+            <div class="card-footer">
+              <span class="card-guarantee">Garantía 15 días</span>
+              <button class="btn-card" onclick="contactar('${p.nombre}')">
+                ${(p.precio && p.precio.trim() !== '') ? 'Comprar' : 'Consultar'} ${ARROW}
+              </button>
+            </div>
+          </div>
+        </div>`;
+    });
+
+    group.innerHTML = `
+      <h3 class="cat-group-title">${catData.emoji} ${catData.nombre}</h3>
+      <p class="cat-group-sub">${catData.subtitulo}</p>
+      <div class="products-grid">${cards}</div>`;
+    body.appendChild(group);
+  });
+
+  // Activar Filtros
+  document.querySelectorAll('.filter-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const f = tab.dataset.filter;
+      document.querySelectorAll('.cat-group').forEach(g => {
+        g.style.display = (f === 'all' || g.dataset.cat === f) ? 'block' : 'none';
+      });
+      // Forzar el ScrollTrigger a recalcular las posiciones si las cartas estaban ocultas
+      ScrollTrigger.refresh();
+    });
+  });
+
+  // Activar animación "reveal" al bajar
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); obs.unobserve(e.target); }});
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.card.reveal, .feature-card.reveal').forEach(el => obs.observe(el));
+  
+  // Refrescar GSAP al terminar de renderizar todo el HTML dinámico
+  ScrollTrigger.refresh();
+}
+
+// Iniciar la carga
+loadCatalogFromSheets();
+
+
+/* ── CURSOR ── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+document.addEventListener('mousemove', e => {
+  dot.style.left = e.clientX+'px'; dot.style.top = e.clientY+'px';
+  ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px';
+});
+
+/* ── THREE.JS HERO ── */
+(function(){
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  renderer.setClearColor(0,0);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60,1,.1,100);
+  camera.position.z = 5;
+  function resize(){ const w=canvas.clientWidth,h=canvas.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
+  window.addEventListener('resize',resize); resize();
+
+  const pts = [];
+  const R = 1.8;
+  for(let i=0;i<6;i++){ const a=(i/6)*Math.PI*2-Math.PI/6; pts.push(new THREE.Vector3(Math.cos(a)*R,Math.sin(a)*R*.6,.6)); }
+  for(let i=0;i<6;i++){ const a=(i/6)*Math.PI*2-Math.PI/6; pts.push(new THREE.Vector3(Math.cos(a)*R*.85,Math.sin(a)*R*.5,-.6)); }
+  pts.push(new THREE.Vector3(0,0,0));
+  const mD=new THREE.MeshBasicMaterial({color:0x0d1b4b});
+  const mC=new THREE.MeshBasicMaterial({color:0x00d4ff});
+  const lD=new THREE.LineBasicMaterial({color:0x0d1b4b,transparent:true,opacity:.5});
+  const lC=new THREE.LineBasicMaterial({color:0x00d4ff,transparent:true,opacity:.8});
+  const g=new THREE.Group();
+  pts.forEach((p,i)=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(.08,16,16),(i%2===0)?mD:mC); m.position.copy(p); g.add(m); });
+  function ln(a,b,mat){ g.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([pts[a],pts[b]]),mat)); }
+  for(let i=0;i<6;i++){ln(i,(i+1)%6,lD);ln(i+6,((i+1)%6)+6,lC);ln(i,i+6,lD);ln(12,i,(i%2===0)?lD:lC);ln(12,i+6,(i%2===0)?lC:lD);}
+  ln(0,3,lC);ln(1,4,lD);ln(2,5,lC);ln(6,9,lD);ln(7,10,lC);ln(8,11,lD);
+  scene.add(g);
+  let sx=0,mx=0,my=0;
+  window.addEventListener('scroll',()=>{sx=window.scrollY;});
+  window.addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;});
+  const clk=new THREE.Clock();
+  function anim(){ requestAnimationFrame(anim);
+    const t=clk.getElapsedTime();
+    g.rotation.y=t*.3+mx*.5+sx*.002;
+    g.rotation.x=Math.sin(t*.2)*.3-my*.3;
+    const pct=Math.max(0,1-(sx/innerHeight));
+    g.scale.setScalar(pct*.9+.2);
+    lC.opacity=.5+Math.sin(t*2)*.25;
+    renderer.render(scene,camera);
+  } anim();
+})();
+
+/* ── THREE.JS ABOUT ── */
+(function(){
+  const canvas=document.getElementById('about-canvas');
+  if(!canvas)return;
+  const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setClearColor(0,0); renderer.setSize(canvas.width,canvas.height);
+  const scene=new THREE.Scene(); const camera=new THREE.PerspectiveCamera(55,1,.1,100); camera.position.z=4;
+  const count=600; const pos=new Float32Array(count*3);
+  for(let i=0;i<count;i++){const phi=Math.acos(-1+(2*i)/count);const theta=Math.sqrt(count*Math.PI)*phi;pos[i*3]=2*Math.sin(phi)*Math.cos(theta);pos[i*3+1]=2*Math.sin(phi)*Math.sin(theta);pos[i*3+2]=2*Math.cos(phi);}
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const points=new THREE.Points(geo,new THREE.PointsMaterial({size:.04,color:0x00d4ff,transparent:true,opacity:.8}));
+  scene.add(points);
+  const lm=new THREE.LineBasicMaterial({color:0x1a3aff,transparent:true,opacity:.15});
+  for(let i=0;i<80;i++){const a=Math.floor(Math.random()*count)*3;const b=Math.floor(Math.random()*count)*3;scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(pos[a],pos[a+1],pos[a+2]),new THREE.Vector3(pos[b],pos[b+1],pos[b+2])]),lm));}
+  const clk=new THREE.Clock();
+  function anim(){requestAnimationFrame(anim);const t=clk.getElapsedTime();points.rotation.y=t*.15;points.rotation.x=Math.sin(t*.1)*.2;renderer.render(scene,camera);}
+  anim();
+})();
+
+/* ── GSAP ── */
+const tl=gsap.timeline({defaults:{ease:'power4.out'}});
+tl.to('#hero-badge',{opacity:1,y:0,duration:1,delay:.3})
+  .to('#hero-h1',{opacity:1,y:0,duration:1.2},'-=.6')
+  .to('#hero-sub',{opacity:1,y:0,duration:1},'-=.8')
+  .to('#hero-btns',{opacity:1,y:0,duration:.8},'-=.6');
+
+/* ── WHATSAPP ── */
+function contactar(producto){ window.open('https://wa.me/message/SPUMRG7VCRIHK1', '_blank'); }
+</script>
+</body>
+</html>
