@@ -109,8 +109,8 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 .card-img{height:280px;background:var(--pearl);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
 .card-img::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(26,58,255,.06) 0%,transparent 70%);transition:transform .6s;}
 .card:hover .card-img::before{transform:scale(1.5);}
-.card-img img{width:75%;height:80%;object-fit:contain;transition:transform .6s cubic-bezier(.25,1,.5,1);filter:drop-shadow(0 20px 40px rgba(13,27,75,.15));}
-.card:hover .card-img img{transform:scale(1.08) translateY(-8px);}
+.card-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.25,1,.5,1);}
+.card:hover .card-img img{transform:scale(1.08);}
 .card-img.no-img{flex-direction:column;gap:10px;}
 .card-img.no-img .placeholder-icon{font-size:3rem;opacity:.25;}
 .card-img.no-img .placeholder-txt{font-size:.65rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gray);opacity:.5;}
@@ -143,7 +143,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 
 /* SLIDER DE IMÁGENES */
 .slider-container { position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-.slide { position:absolute; width:75%; height:80%; object-fit:contain; opacity:0; transition:opacity .4s ease, transform .6s cubic-bezier(.25,1,.5,1); pointer-events:none; filter:drop-shadow(0 20px 40px rgba(13,27,75,.15)); transform:scale(1); }
+.slide { position:absolute; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s ease, transform .6s cubic-bezier(.25,1,.5,1); pointer-events:none; transform:scale(1); }
 .slide.active { opacity:1; pointer-events:auto; }
 .card:hover .slide.active { transform:scale(1.08) translateY(-8px); }
 .slider-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(13,27,75,.3); color:white; border:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; cursor:pointer; transition:background .3s; z-index:10; }
