@@ -106,6 +106,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 .card.visible{opacity:1;transform:translateY(0);}
 .card:hover{transform:translateY(-12px);box-shadow:var(--shadow);border-color:transparent;}
 .card-ribbon{position:absolute;top:20px;right:20px;z-index:5;padding:4px 12px;border-radius:50px;background:linear-gradient(135deg,var(--blue),var(--cyan));font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:white;}
+.card-ribbon.agotado{background:linear-gradient(135deg, #ef4444, #dc2626);}
 .card-img{height:280px;background:var(--pearl);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative;}
 .card-img::before{content:'';position:absolute;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(26,58,255,.06) 0%,transparent 70%);transition:transform .6s;}
 .card:hover .card-img::before{transform:scale(1.5);}
@@ -256,8 +257,6 @@ footer{background:var(--navy);color:white;padding:50px 60px;display:flex;align-i
 </section>
 
 <div class="stats-bar">
-  <div class="stat-item"><div class="stat-num">16</div><div class="stat-label">Productos</div></div>
-  <div class="stat-divider"></div>
   <div class="stat-item"><div class="stat-num">15</div><div class="stat-label">Días de Garantía</div></div>
   <div class="stat-divider"></div>
   <div class="stat-item"><div class="stat-num">100%</div><div class="stat-label">Sellados</div></div>
@@ -364,11 +363,23 @@ footer{background:var(--navy);color:white;padding:50px 60px;display:flex;align-i
   </div>
 
 <footer>
-  <div>
+  <div class="footer-content" style="display: flex; flex-direction: column; gap: 10px;">
     <div class="footer-brand">Nodo Tech</div>
-    <div class="footer-sub">@nodotech_ccs · Caracas, Venezuela</div>
+    <div class="footer-socials" style="display: flex; gap: 15px; font-size: 0.9rem;">
+      <a href="https://www.instagram.com/nodotech_ccs?igsi=MWhvNDg1M3pzbmhzcA%3D%3D&utm_source=qr" target="_blank" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        Instagram
+      </a>
+      <a href="https://www.tiktok.com/@nodotech_ccs?_r=1&_t=ZS-9954GOmjztf" target="_blank" style="color: white; text-decoration: none; display: flex; align-items: center; gap: 5px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-5.2 1.74 2.89 2.89 0 012.31-4.64 2.93 2.93 0 01.88.13V9.4a6.84 6.84 0 00-1-.05A6.33 6.33 0 005 20.1a6.34 6.34 0 0010.86-4.43v-7a8.16 8.16 0 004.77 1.52v-3.4a4.85 4.85 0 01-1.04-.1z"/></svg>
+        TikTok
+      </a>
+    </div>
   </div>
-  <div class="footer-right">© 2025 Nodo Tech · Todos los derechos reservados</div>
+  <div class="footer-right" style="text-align: right; display: flex; flex-direction: column; gap: 5px;">
+    <div>© 2026 Nodo Tech · Todos los derechos reservados</div>
+    <div style="opacity: 0.6;">Catálogo desarrollado por <a href="https://ingeniusa.com" target="_blank" style="color: white; text-decoration: underline;">Ingenius SA</a></div>
+  </div>
 </footer>
 
 <script>
@@ -600,7 +611,11 @@ function renderCatalog(productos) {
 
     let cards = '';
     grouped[catId].forEach(p => {
-      const ribbon = (p.badge && p.badge.trim() !== '') ? `<div class="card-ribbon">${p.badge}</div>` : '';
+      let ribbon = '';
+      if (p.badge && p.badge.trim() !== '') {
+        const badgeClass = p.badge.trim().toUpperCase() === 'AGOTADO' ? 'card-ribbon agotado' : 'card-ribbon';
+        ribbon = `<div class="${badgeClass}">${p.badge}</div>`;
+      }
       
       const rawUrls = p.imagen ? p.imagen.split(',') : [];
       const images = rawUrls.map(u => getDirectImageUrl(u.trim())).filter(u => u !== "");
