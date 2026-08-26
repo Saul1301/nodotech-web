@@ -143,7 +143,7 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 
 /* SLIDER DE IMÁGENES */
 .slider-container { position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
-.slide { position:absolute; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s ease, transform .6s cubic-bezier(.25,1,.5,1); pointer-events:none; transform:scale(1); }
+.slide { position:absolute; width:100%; height:100%; object-fit:cover; opacity:0; transition:opacity .4s ease, transform .6s cubic-bezier(.25,1,.5,1); pointer-events:none; transform:scale(1); cursor:zoom-in; }
 .slide.active { opacity:1; pointer-events:auto; }
 .card:hover .slide.active { transform:scale(1.08) translateY(-8px); }
 .slider-btn { position:absolute; top:50%; transform:translateY(-50%); background:rgba(13,27,75,.3); color:white; border:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1.2rem; cursor:pointer; transition:background .3s; z-index:10; }
@@ -153,6 +153,15 @@ nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:22px 60px;display:f
 .slider-dots { position:absolute; bottom:15px; display:flex; gap:6px; z-index:10; }
 .slider-dots .dot { width:6px; height:6px; border-radius:50%; background:rgba(13,27,75,.2); cursor:pointer; transition:all .3s; }
 .slider-dots .dot.active { background:var(--blue); width:12px; border-radius:3px; }
+
+/* MARCA DE AGUA Y LIGHTBOX */
+.watermark { position:absolute; bottom:25px; left:50%; transform:translateX(-50%); color:rgba(255,255,255,0.7); font-size:.7rem; font-weight:800; letter-spacing:1px; pointer-events:none; z-index:5; background:rgba(0,0,0,0.3); padding:4px 10px; border-radius:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); }
+.card-img>img { cursor:zoom-in; }
+#lightbox { position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.9); display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .3s; cursor:zoom-out; }
+#lightbox.open { opacity:1; pointer-events:auto; }
+#lightbox-img { max-width:90vw; max-height:90vh; border-radius:12px; box-shadow:0 10px 40px rgba(0,0,0,0.5); object-fit:contain; }
+.lightbox-close { position:absolute; top:20px; right:30px; color:white; font-size:2.5rem; font-weight:400; cursor:pointer; }
+.lightbox-watermark { position:absolute; bottom:5%; color:rgba(255,255,255,0.4); font-size:1.5rem; font-weight:900; letter-spacing:3px; pointer-events:none; }
 
 /* PANEL DEL CARRITO */
 #cart-panel{position:fixed;bottom:0;right:0;z-index:3000;width:380px;max-width:100vw;background:white;border-radius:24px 24px 0 0;box-shadow:0 -20px 60px rgba(13,27,75,.15);transform:translateY(100%);transition:transform .4s cubic-bezier(.25,1,.5,1);display:flex;flex-direction:column;max-height:80vh;}
@@ -295,6 +304,15 @@ footer{background:var(--navy);color:white;padding:50px 60px;display:flex;align-i
     </div>
   </div>
 </section>
+
+<!-- ============================================================
+     VISOR DE IMAGEN (LIGHTBOX)
+============================================================ -->
+<div id="lightbox" onclick="closeLightbox()">
+  <span class="lightbox-close">✕</span>
+  <img id="lightbox-img" src="" alt="Zoom">
+  <div class="lightbox-watermark">@Nodotech_ccs</div>
+</div>
 
 <section id="why">
   <p class="section-label">Por qué elegirnos</p>
@@ -498,6 +516,22 @@ function setSlide(dot, targetIdx) {
   });
 }
 
+// LIGHTBOX LOGIC
+function openLightbox(src) {
+  event.stopPropagation();
+  const lightbox = document.getElementById('lightbox');
+  const img = document.getElementById('lightbox-img');
+  
+  // Como usamos el API de thumbnail con sz=w800, para el zoom podemos intentar cargar una versión más grande (w1200)
+  const hiResSrc = src.replace('sz=w800', 'sz=w1600');
+  img.src = hiResSrc;
+  lightbox.classList.add('open');
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('open');
+}
+
 // Transforma el link de Google Drive para que la web lo pueda leer como imagen confiable
 function getDirectImageUrl(url) {
   if (!url) return "";
@@ -578,18 +612,22 @@ function renderCatalog(productos) {
         imgClass += ' no-img';
         imgHtml = `<span class="placeholder-icon">${catData.emoji}</span><span class="placeholder-txt">Imagen próximamente</span>`;
       } else if (images.length === 1) {
-        imgHtml = `<img src="${images[0]}" alt="${p.nombre}" loading="lazy" onerror="this.parentElement.classList.add('no-img');this.style.display='none';this.parentElement.innerHTML='<span class=\'placeholder-icon\'>${catData.emoji}</span><span class=\'placeholder-txt\'>Imagen próximamente</span>';"/>`;
+        imgHtml = `
+          <img src="${images[0]}" alt="${p.nombre}" loading="lazy" onclick="openLightbox(this.src)" onerror="this.parentElement.classList.add('no-img');this.style.display='none';this.parentElement.innerHTML='<span class=\'placeholder-icon\'>${catData.emoji}</span><span class=\'placeholder-txt\'>Imagen próximamente</span>';"/>
+          <div class="watermark">@Nodotech_ccs</div>
+        `;
       } else {
         // Múltiples imágenes (Slider)
         imgClass += ' has-slider';
         let slides = '';
         images.forEach((imgSrc, idx) => {
-          slides += `<img src="${imgSrc}" class="slide ${idx === 0 ? 'active' : ''}" alt="${p.nombre} vista ${idx+1}" loading="lazy" />`;
+          slides += `<img src="${imgSrc}" class="slide ${idx === 0 ? 'active' : ''}" onclick="openLightbox(this.src)" alt="${p.nombre} vista ${idx+1}" loading="lazy" />`;
         });
         
         imgHtml = `
           <div class="slider-container" onclick="event.stopPropagation()">
             ${slides}
+            <div class="watermark">@Nodotech_ccs</div>
             <button class="slider-btn prev" onclick="moveSlider(this, -1)">‹</button>
             <button class="slider-btn next" onclick="moveSlider(this, 1)">›</button>
             <div class="slider-dots">
